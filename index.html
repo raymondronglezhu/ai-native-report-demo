@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuralScope Report | AI-Native Web Report Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-0: #060b14;
+        --bg-1: #0b1222;
+        --bg-2: #0f1a33;
+        --panel: rgba(10, 18, 35, 0.7);
+        --panel-border: rgba(155, 201, 255, 0.2);
+        --text: #e9f3ff;
+        --muted: #9db2d0;
+        --cyan: #40e5ff;
+        --mint: #58ffb6;
+        --amber: #ffcc66;
+        --rose: #ff7a9a;
+        --indigo: #6fa1ff;
+        --radius-lg: 24px;
+        --radius-md: 16px;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.4);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(1200px circle at 12% -4%, rgba(64, 229, 255, 0.16), transparent 55%),
+          radial-gradient(900px circle at 88% 8%, rgba(88, 255, 182, 0.14), transparent 50%),
+          linear-gradient(130deg, var(--bg-0), var(--bg-1) 45%, var(--bg-2));
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(rgba(145, 174, 210, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(145, 174, 210, 0.08) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+        opacity: 0.35;
+      }
+
+      .report {
+        width: min(1200px, calc(100vw - 2rem));
+        margin: 1.8rem auto 3rem;
+        display: grid;
+        gap: 1.1rem;
+      }
+
+      .glass {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        box-shadow: var(--shadow);
+        border-radius: var(--radius-lg);
+        backdrop-filter: blur(14px) saturate(130%);
+      }
+
+      .hero {
+        padding: 1.4rem;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -30% -68% auto;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(64, 229, 255, 0.35), transparent 66%);
+        z-index: -1;
+      }
+
+      .eyebrow {
+        font: 600 0.75rem/1 "Sora", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--mint);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 1rem;
+        align-items: end;
+      }
+
+      h1 {
+        margin: 0.55rem 0;
+        font: 800 clamp(1.8rem, 3.7vw, 3.1rem) / 1.05 "Sora", sans-serif;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 0;
+        max-width: 66ch;
+        color: var(--muted);
+      }
+
+      .hero-meta {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+
+      .pill {
+        border: 1px solid rgba(235, 245, 255, 0.2);
+        border-radius: 999px;
+        padding: 0.4rem 0.78rem;
+        font-size: 0.75rem;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+
+      .metric {
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(198, 224, 255, 0.15);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .metric::after {
+        content: "";
+        position: absolute;
+        right: -20%;
+        top: -35%;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(64, 229, 255, 0.2), transparent 70%);
+      }
+
+      .metric .label {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .metric .value {
+        margin-top: 0.4rem;
+        font: 700 1.7rem/1 "Sora", sans-serif;
+      }
+
+      .metric .delta {
+        margin-top: 0.4rem;
+        font-size: 0.82rem;
+      }
+
+      .up {
+        color: var(--mint);
+      }
+
+      .down {
+        color: var(--rose);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 0.9rem;
+      }
+
+      .panel {
+        padding: 1rem;
+      }
+
+      .panel h2 {
+        margin: 0;
+        font: 700 1rem/1.2 "Sora", sans-serif;
+        letter-spacing: 0.02em;
+      }
+
+      .panel .caption {
+        margin-top: 0.35rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .line-wrap {
+        margin-top: 0.7rem;
+        height: 280px;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(201, 222, 255, 0.15);
+        padding: 0.8rem;
+        position: relative;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+      }
+
+      .line-wrap svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .x-labels {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        margin-top: 0.2rem;
+        font-size: 0.72rem;
+      }
+
+      .donut-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+        margin-top: 0.7rem;
+      }
+
+      .donut-card {
+        border-radius: var(--radius-md);
+        padding: 0.9rem;
+        border: 1px solid rgba(201, 222, 255, 0.15);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .ring {
+        width: 102px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        margin: 0 auto 0.65rem;
+        position: relative;
+        background: conic-gradient(var(--cyan) 0 var(--p), rgba(255, 255, 255, 0.12) var(--p) 100%);
+      }
+
+      .ring::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, rgba(9, 19, 38, 0.95), rgba(10, 18, 35, 0.92));
+      }
+
+      .ring span {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 700 1rem/1 "Sora", sans-serif;
+      }
+
+      .ring-title {
+        font-size: 0.86rem;
+        text-align: center;
+      }
+
+      .mini-bars {
+        margin-top: 0.8rem;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: 75px 1fr 50px;
+        gap: 0.45rem;
+        align-items: center;
+      }
+
+      .bar-track {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .bar-track > i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, var(--indigo), var(--cyan));
+      }
+
+      .insight-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+
+      .highlight {
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(190, 224, 255, 0.22);
+        background: linear-gradient(135deg, rgba(64, 229, 255, 0.08), rgba(111, 161, 255, 0.06));
+      }
+
+      .highlight .tag {
+        font-size: 0.73rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+
+      .highlight h3 {
+        margin: 0.45rem 0 0.3rem;
+        font: 700 1.02rem/1.25 "Sora", sans-serif;
+      }
+
+      .highlight p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .heat {
+        margin-top: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 0.34rem;
+      }
+
+      .heat b {
+        display: block;
+        aspect-ratio: 1;
+        border-radius: 6px;
+        background: color-mix(in oklab, var(--mint) calc(var(--a) * 1%), #12213d);
+        border: 1px solid rgba(196, 227, 255, 0.12);
+      }
+
+      .footer-note {
+        color: #8ca2c3;
+        font-size: 0.74rem;
+        text-align: right;
+        margin-top: 0.2rem;
+      }
+
+      .fade-up {
+        animation: rise 0.7s ease both;
+      }
+
+      .fade-up:nth-child(2) {
+        animation-delay: 80ms;
+      }
+
+      .fade-up:nth-child(3) {
+        animation-delay: 160ms;
+      }
+
+      .fade-up:nth-child(4) {
+        animation-delay: 240ms;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @media (max-width: 1020px) {
+        .metrics,
+        .insight-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .layout,
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-meta {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .report {
+          width: calc(100vw - 1rem);
+          margin: 0.8rem auto 2.2rem;
+        }
+
+        .metrics,
+        .insight-grid,
+        .donut-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .line-wrap {
+          height: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="report">
+      <section class="hero glass fade-up">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">NeuralScope / Executive Demo</div>
+            <h1>2026 Global Energy Intelligence Report</h1>
+            <p class="subtitle">
+              A web-native, AI-generated strategic brief showing momentum across demand, grid transformation,
+              and climate risk signals. Designed as a premium UI demo for modern report experiences.
+            </p>
+          </div>
+          <div class="hero-meta">
+            <span class="pill">Scope: 41 Markets</span>
+            <span class="pill">Data points: 27.4M</span>
+            <span class="pill">Updated: Mar 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <article class="metric glass fade-up">
+          <div class="label">Grid Flexibility Index</div>
+          <div class="value">87.4</div>
+          <div class="delta up">+11.8% YoY acceleration</div>
+        </article>
+        <article class="metric glass fade-up">
+          <div class="label">Clean Capacity Added</div>
+          <div class="value">410 GW</div>
+          <div class="delta up">+23.6% annual growth</div>
+        </article>
+        <article class="metric glass fade-up">
+          <div class="label">Volatility Risk Score</div>
+          <div class="value">34.2</div>
+          <div class="delta down">-9.4% instability trend</div>
+        </article>
+        <article class="metric glass fade-up">
+          <div class="label">AI Dispatch Adoption</div>
+          <div class="value">62%</div>
+          <div class="delta up">+17.1% since last quarter</div>
+        </article>
+      </section>
+
+      <section class="layout">
+        <article class="panel glass fade-up">
+          <h2>Forecast Signal: Demand vs. Renewable Supply</h2>
+          <p class="caption">Machine-generated forward signal by quarter (normalized index).</p>
+          <div class="line-wrap">
+            <svg viewBox="0 0 1000 420" preserveAspectRatio="none">
+              <g opacity="0.22" stroke="#9cb8de" stroke-width="1">
+                <line x1="0" y1="84" x2="1000" y2="84"></line>
+                <line x1="0" y1="168" x2="1000" y2="168"></line>
+                <line x1="0" y1="252" x2="1000" y2="252"></line>
+                <line x1="0" y1="336" x2="1000" y2="336"></line>
+              </g>
+
+              <defs>
+                <linearGradient id="renew-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#40e5ff" stop-opacity="0.28"></stop>
+                  <stop offset="100%" stop-color="#40e5ff" stop-opacity="0.03"></stop>
+                </linearGradient>
+                <linearGradient id="demand-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#58ffb6" stop-opacity="0.24"></stop>
+                  <stop offset="100%" stop-color="#58ffb6" stop-opacity="0.03"></stop>
+                </linearGradient>
+              </defs>
+
+              <path
+                d="M0 355 C95 350, 145 300, 222 292 C300 282, 345 246, 444 234 C540 223, 610 204, 666 192 C744 177, 820 150, 888 126 C943 108, 975 96, 1000 86 L1000 420 L0 420 Z"
+                fill="url(#renew-fill)"
+              ></path>
+              <path
+                d="M0 370 C74 362, 126 350, 222 330 C298 316, 350 305, 444 286 C534 271, 612 255, 666 243 C752 228, 828 204, 888 184 C940 168, 978 150, 1000 141 L1000 420 L0 420 Z"
+                fill="url(#demand-fill)"
+              ></path>
+
+              <path
+                d="M0 355 C95 350, 145 300, 222 292 C300 282, 345 246, 444 234 C540 223, 610 204, 666 192 C744 177, 820 150, 888 126 C943 108, 975 96, 1000 86"
+                fill="none"
+                stroke="#40e5ff"
+                stroke-linecap="round"
+                stroke-width="6"
+              ></path>
+
+              <path
+                d="M0 370 C74 362, 126 350, 222 330 C298 316, 350 305, 444 286 C534 271, 612 255, 666 243 C752 228, 828 204, 888 184 C940 168, 978 150, 1000 141"
+                fill="none"
+                stroke="#58ffb6"
+                stroke-linecap="round"
+                stroke-width="6"
+              ></path>
+            </svg>
+          </div>
+          <div class="x-labels">
+            <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q1+</span><span>Q2+</span>
+          </div>
+        </article>
+
+        <article class="panel glass fade-up">
+          <h2>Regional Readiness Split</h2>
+          <p class="caption">Sector-level maturity by AI operationalization.</p>
+          <div class="donut-grid">
+            <div class="donut-card">
+              <div class="ring" style="--p: 74%"><span>74%</span></div>
+              <div class="ring-title">North America</div>
+            </div>
+            <div class="donut-card">
+              <div class="ring" style="--p: 68%; background: conic-gradient(var(--mint) 0 var(--p), rgba(255,255,255,0.12) var(--p) 100%);">
+                <span>68%</span>
+              </div>
+              <div class="ring-title">Europe</div>
+            </div>
+          </div>
+          <div class="mini-bars">
+            <div class="bar-row">
+              <span>APAC</span>
+              <div class="bar-track"><i style="width: 82%"></i></div>
+              <span>82</span>
+            </div>
+            <div class="bar-row">
+              <span>LATAM</span>
+              <div class="bar-track"><i style="width: 64%"></i></div>
+              <span>64</span>
+            </div>
+            <div class="bar-row">
+              <span>MEA</span>
+              <div class="bar-track"><i style="width: 57%"></i></div>
+              <span>57</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel glass fade-up">
+        <h2>AI Insight Blocks</h2>
+        <p class="caption">Auto-generated highlights surfaced from model anomaly detection and trend clustering.</p>
+        <div class="insight-grid" style="margin-top: 0.75rem;">
+          <article class="highlight">
+            <div class="tag">Anomaly</div>
+            <h3>Coastal Grid Storage Outperformance</h3>
+            <p>Battery-dispatch efficiency in coastal megacities exceeded inland baselines by 18% after weather-adaptive balancing rolled out.</p>
+          </article>
+          <article class="highlight">
+            <div class="tag">Signal</div>
+            <h3>Industrial Demand Is Becoming Shapeable</h3>
+            <p>AI-assisted demand shifting reduced peak burden windows by 2.6 hours/day in high-load manufacturing clusters.</p>
+          </article>
+          <article class="highlight">
+            <div class="tag">Risk</div>
+            <h3>Hydro Dependency Stress Window</h3>
+            <p>Drought-affected markets show a probability spike for reserve-margin breaches unless storage installs clear current pipeline by Q3.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel glass fade-up">
+        <h2>24-Cell Volatility Heatmap</h2>
+        <p class="caption">Each cell reflects weighted instability likelihood from policy, climate, and fuel indicators.</p>
+        <div class="heat" id="heatmap"></div>
+      </section>
+
+      <div class="footer-note">Demo report UI • Built as a single-page web showcase • NeuralScope Labs</div>
+    </main>
+
+    <script>
+      const values = [
+        22, 30, 41, 54, 37, 66, 72, 48, 35, 44, 57, 61,
+        26, 51, 69, 83, 42, 38, 47, 59, 71, 63, 52, 34
+      ];
+      const heatmap = document.getElementById("heatmap");
+      values.forEach((n) => {
+        const cell = document.createElement("b");
+        cell.style.setProperty("--a", n);
+        heatmap.appendChild(cell);
+      });
+    </script>
+  </body>
+</html>
